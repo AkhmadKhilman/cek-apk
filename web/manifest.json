@@ -1,6 +1,6 @@
 {
-    "name": "cek_apk",
-    "short_name": "cek_apk",
+    "name": "cek_part",
+    "short_name": "cek_part",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
