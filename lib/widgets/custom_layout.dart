@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../theme.dart';
 import '../screens/home_screen.dart';
@@ -18,50 +19,98 @@ class CustomLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
+      extendBody: true,
       appBar: AppBar(
-        backgroundColor: AppColors.primaryBlue,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         automaticallyImplyLeading: false,
         title: const Text(
-          'CekPart',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: CircleAvatar(
-              backgroundColor: AppColors.accentYellow,
-              radius: 16,
-              child: IconButton(
-                padding: EdgeInsets.zero,
-                icon: const Icon(Icons.nightlight_round, color: Colors.black, size: 18),
-                onPressed: () {
-                  // Aksi dark mode (opsional)
-                },
-              ),
-            ),
+          'CEKPART',
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+            letterSpacing: 3,
           ),
-        ],
+        ),
       ),
-      body: Column(
+      body: Stack(
         children: [
-          if (showBackButton)
-            Padding(
-              padding: const EdgeInsets.only(left: 16, top: 12),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: CircleAvatar(
-                  backgroundColor: AppColors.accentYellow,
-                  radius: 18,
-                  child: IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.black, size: 18),
-                    onPressed: () => Navigator.pop(context),
-                  ),
+          Positioned(
+            top: -120,
+            right: -80,
+            child: Container(
+              width: 320,
+              height: 320,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    AppColors.violetGlow.withValues(alpha: 0.25),
+                    Colors.transparent,
+                  ],
                 ),
               ),
             ),
-          Expanded(child: body),
+          ),
+          Positioned(
+            bottom: -100,
+            left: -80,
+            child: Container(
+              width: 280,
+              height: 280,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    AppColors.violet.withValues(alpha: 0.16),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                if (showBackButton)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 20, top: 4, bottom: 4),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: ClipOval(
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                          child: InkWell(
+                            onTap: () => Navigator.pop(context),
+                            child: Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: AppColors.textPrimary
+                                    .withValues(alpha: 0.08),
+                                border: Border.all(
+                                  color:
+                                      AppColors.violet.withValues(alpha: 0.4),
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.arrow_back,
+                                color: AppColors.textPrimary,
+                                size: 18,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                Expanded(child: body),
+              ],
+            ),
+          ),
         ],
       ),
       bottomNavigationBar: _buildBottomNav(context),
@@ -70,50 +119,91 @@ class CustomLayout extends StatelessWidget {
 
   Widget _buildBottomNav(BuildContext context) {
     return SizedBox(
-      height: 70,
+      height: 76,
       child: Stack(
         alignment: Alignment.bottomCenter,
         children: [
-          Container(
-            height: 50,
-            color: AppColors.primaryBlue,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                IconButton(
-                  icon: Icon(
-                    isHistoryMode ? Icons.menu_book_outlined : Icons.star_border,
-                    color: Colors.black,
-                    size: 28,
+          ClipRect(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: Container(
+                height: 56,
+                decoration: BoxDecoration(
+                  color: AppColors.background.withValues(alpha: 0.72),
+                  border: Border(
+                    top: BorderSide(
+                      color: AppColors.violet.withValues(alpha: 0.25),
+                    ),
                   ),
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const HistoryScreen()),
-                    );
-                  },
                 ),
-                const SizedBox(width: 48),
-                IconButton(
-                  icon: const Icon(Icons.help_outline, color: Colors.black, size: 28),
-                  onPressed: () {
-                    showDialog(
-                      context: context,
-                      builder: (_) => AlertDialog(
-                        title: const Text('Bantuan'),
-                        content: const Text('Pilih komponen PC untuk mengecek kerusakan atau menghitung estimasi harga jual.'),
-                        actions: [
-                          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Tutup'))
-                        ],
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    IconButton(
+                      icon: Icon(
+                        isHistoryMode ? Icons.menu_book_outlined : Icons.history,
+                        color: isHistoryMode
+                            ? AppColors.violet
+                            : AppColors.textPrimary,
+                        size: 26,
                       ),
-                    );
-                  },
+                      onPressed: () {
+                        if (!isHistoryMode) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const HistoryScreen(),
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                    const SizedBox(width: 48),
+                    IconButton(
+                      icon: const Icon(
+                        Icons.help_outline,
+                        color: AppColors.textPrimary,
+                        size: 26,
+                      ),
+                      onPressed: () {
+                        showDialog(
+                          context: context,
+                          builder: (_) => AlertDialog(
+                            backgroundColor: AppColors.surface,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              side: BorderSide(
+                                color: AppColors.violet.withValues(alpha: 0.4),
+                              ),
+                            ),
+                            title: const Text(
+                              'Bantuan',
+                              style: TextStyle(color: AppColors.textPrimary),
+                            ),
+                            content: const Text(
+                              'Pilih komponen PC untuk melihat penjelasan & kerusakan umum, atau mulai cek kerusakan & estimasi harga jual.',
+                              style: TextStyle(color: AppColors.textSecondary),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: const Text(
+                                  'Tutup',
+                                  style: TextStyle(color: AppColors.violet),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
           Positioned(
-            bottom: 12,
+            bottom: 14,
             child: GestureDetector(
               onTap: () {
                 Navigator.pushAndRemoveUntil(
@@ -123,14 +213,24 @@ class CustomLayout extends StatelessWidget {
                 );
               },
               child: Container(
-                width: 52,
-                height: 52,
+                width: 54,
+                height: 54,
                 decoration: BoxDecoration(
-                  color: AppColors.accentYellow,
+                  color: AppColors.violet,
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 3),
+                  border: Border.all(color: AppColors.background, width: 3),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.violet.withValues(alpha: 0.55),
+                      blurRadius: 16,
+                    ),
+                  ],
                 ),
-                child: const Icon(Icons.home_outlined, color: Colors.black, size: 28),
+                child: const Icon(
+                  Icons.home_outlined,
+                  color: AppColors.background,
+                  size: 28,
+                ),
               ),
             ),
           ),
